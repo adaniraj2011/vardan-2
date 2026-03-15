@@ -582,20 +582,27 @@ function delUser(id){if(!confirm('Delete user?'))return;D.users=D.users.filter(f
 
 /* ===== INIT ===== */
 function init() {
-  // 1. Load default users immediately so they appear on screen
+  // 1. Load the default users from your 'seed' function immediately.
+  // This makes 'Owner', 'Manager', etc. visible instantly.
   seed(); 
+  
+  // 2. Draw the login buttons on the screen right now.
   initLogin(); 
   
-  // 2. NOW try to sync with the cloud in the background
-  load().then(cloudDataLoaded => {
-    if (cloudDataLoaded) {
-      // If cloud data is found, refresh the list without freezing the UI
+  // 3. In the background (without freezing the screen), check Supabase for data.
+  load().then(hasCloudData => {
+    if (hasCloudData) {
+      // If we found data in the cloud, refresh the login list silently.
       initLogin();
-      console.log("Cloud data synced.");
+      console.log("Cloud sync complete.");
     }
+  }).catch(err => {
+    console.log("Working in offline/seed mode.");
   });
 }
 
+// Start the application
+init();
 // Start the app immediately
 init();
 </script>
