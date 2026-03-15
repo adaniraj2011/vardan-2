@@ -581,23 +581,22 @@ function saveEditUser(id){var u=D.users.find(function(x){return x.id===id;});var
 function delUser(id){if(!confirm('Delete user?'))return;D.users=D.users.filter(function(u){return u.id!==id;});save();goto('users');}
 
 /* ===== INIT ===== */
-async function init() {
-  // 1. First, load the default "Seed" data so the UI isn't empty
+function init() {
+  // 1. Load default users immediately so they appear on screen
   seed(); 
-  
-  // 2. Show the login buttons immediately so they are clickable
   initLogin(); 
   
-  // 3. NOW try to get the latest data from the cloud in the background
-  const cloudData = await load();
-  if (cloudData) {
-    // If we found cloud data, refresh the login list with the new data
-    initLogin();
-    console.log("Cloud data synced and UI updated.");
-  }
+  // 2. NOW try to sync with the cloud in the background
+  load().then(cloudDataLoaded => {
+    if (cloudDataLoaded) {
+      // If cloud data is found, refresh the list without freezing the UI
+      initLogin();
+      console.log("Cloud data synced.");
+    }
+  });
 }
 
-// Start the app
+// Start the app immediately
 init();
 </script>
 </body>
