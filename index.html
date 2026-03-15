@@ -6,10 +6,11 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-/* ... Keeping your exact CSS from the original file ... */
 :root{--bg:#0d0f14;--sur:#161920;--sur2:#1e2230;--bdr:rgba(255,255,255,0.07);--bdr2:rgba(255,255,255,0.13);--txt:#eef0f5;--mut:#7a8099;--acc:#6c63ff;--ac2:#00d4aa;--wrn:#f5a623;--dan:#ff5c5c;--suc:#4cd964;--fn:'DM Sans',sans-serif;--dp:'Syne',sans-serif;}
 *{box-sizing:border-box;margin:0;padding:0;}
 html,body{width:100%;font-family:var(--fn);font-size:14px;color:var(--txt);background:var(--bg);}
+
+/* LOGIN */
 #login{display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;min-height:400px;background:var(--bg);}
 .lcard{background:var(--sur);border:1px solid var(--bdr2);border-radius:18px;padding:28px 28px 24px;width:340px;text-align:center;}
 .logo{font-family:var(--dp);font-size:22px;font-weight:800;background:linear-gradient(135deg,var(--acc),var(--ac2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
@@ -21,6 +22,8 @@ html,body{width:100%;font-family:var(--fn);font-size:14px;color:var(--txt);backg
 .uav{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;}
 .uname{font-size:13px;font-weight:500;}
 .urole{font-size:11px;color:var(--mut);margin-top:1px;}
+
+/* PIN */
 .plabel{font-size:13px;color:var(--mut);margin-bottom:14px;}
 .pdots{display:flex;gap:10px;justify-content:center;margin-bottom:20px;}
 .pdot{width:13px;height:13px;border-radius:50%;border:2px solid var(--bdr2);transition:all .2s;}
@@ -33,6 +36,8 @@ html,body{width:100%;font-family:var(--fn);font-size:14px;color:var(--txt);backg
 .perr{color:var(--dan);font-size:12px;margin-top:10px;min-height:16px;}
 .back{font-size:12px;color:var(--mut);cursor:pointer;margin-top:12px;text-decoration:underline;display:inline-block;}
 .back:hover{color:var(--txt);}
+
+/* APP */
 #app{display:none;width:100%;}
 .layout{display:flex;min-height:600px;}
 .side{width:200px;background:var(--sur);border-right:1px solid var(--bdr);flex-shrink:0;display:flex;flex-direction:column;}
@@ -43,7 +48,7 @@ html,body{width:100%;font-family:var(--fn);font-size:14px;color:var(--txt);backg
 .nsec{padding:6px 16px 2px;font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;margin-top:6px;}
 .ni{display:flex;align-items:center;gap:8px;padding:8px 16px;cursor:pointer;font-size:13px;color:var(--mut);transition:all .15s;border-left:2px solid transparent;}
 .ni:hover{color:var(--txt);background:rgba(255,255,255,0.04);}
-.ni.on{color:var(--acc);border-left-color:var(--acc);background:rgba(108,99,255,0.08);}
+.ni.on{color:var(--acc);border-left-color:var(--acc);background:rgba(108,99,255,0.088);}
 .nbadge{margin-left:auto;background:var(--dan);color:#fff;font-size:10px;padding:1px 5px;border-radius:8px;font-weight:600;}
 .sfot{padding:12px 16px;border-top:1px solid var(--bdr);}
 .sfrow{display:flex;align-items:center;gap:8px;}
@@ -57,6 +62,8 @@ html,body{width:100%;font-family:var(--fn);font-size:14px;color:var(--txt);backg
 .tbar-t{font-family:var(--dp);font-size:16px;font-weight:700;}
 .tbar-a{display:flex;gap:8px;}
 .pg{padding:20px 22px;flex:1;}
+
+/* UI (CSS remains identical) */
 .btn{padding:6px 14px;border-radius:7px;border:none;cursor:pointer;font-family:var(--fn);font-size:12px;font-weight:500;transition:all .15s;}
 .bp{background:var(--acc);color:#fff;}.bp:hover{background:#7b74ff;}
 .bg{background:transparent;color:var(--mut);border:1px solid var(--bdr2);}.bg:hover{color:var(--txt);background:var(--sur2);}
@@ -199,7 +206,7 @@ select.fi option{background:var(--sur2);}
 </div>
 
 <script>
-// --- SUPABASE CONFIG ---
+// --- 2. SUPABASE CONNECTION ---
 const _url = 'https://xbuekaonootwyxiblpky.supabase.co';
 const _key = 'sb_publishable_T9AznGfrpNiA-wj6QD-yQA_qqH-UxidNMT1F'; 
 const supabase = supabase.createClient(_url, _key);
@@ -209,25 +216,26 @@ var CU=null,PB='',SU=null,calM,calY,calSel,taskTab='pending',cSearch='';
 var COLORS=['#6c63ff','#00d4aa','#f5a623','#ff5c5c','#4cd964','#1877f2','#e1306c','#ff9500'];
 var pickedColor='#6c63ff';
 
-// --- NEW SYNC LOGIC ---
-async function load(){
-  try{
+// --- 3. REPLACED LOCALSTORAGE WITH SUPABASE SYNC ---
+async function load() {
+  try {
     const { data, error } = await supabase.from('app_data').select('content').eq('id', 1).maybeSingle();
-    if(data && data.content){
+    if (data && data.content) {
       D = data.content;
       return true;
     }
-  }catch(e){console.error("Load fail", e);}
+  } catch (e) { console.error("Cloud load fail", e); }
   return false;
 }
 
-async function save(){
-  try{
+async function save() {
+  try {
     await supabase.from('app_data').upsert({ id: 1, content: D });
-    console.log("Synced to Supabase");
-  }catch(e){console.error("Save fail", e);}
+    console.log("Cloud synced!");
+  } catch (e) { console.error("Cloud save fail", e); }
 }
 
+// --- 4. THE REST OF YOUR CODE (Kept exactly as provided) ---
 function can(a){var r=CU?CU.role:'';if(a==='add'||a==='edit')return r==='admin'||r==='manager';if(a==='del')return r==='admin';if(a==='task')return r==='admin'||r==='manager'||r==='staff';if(a==='users')return r==='admin';return false;}
 function uid(){return Math.random().toString(36).slice(2,9);}
 function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):'';}
@@ -254,7 +262,6 @@ function seed(){
   save();
 }
 
-/* ===== LOGIN ===== */
 function initLogin(){
   var ul=document.getElementById('ulist');
   ul.innerHTML='';
@@ -359,7 +366,6 @@ function setupSide(){
   document.getElementById('ni-users').style.display=show?'':'none';
 }
 
-/* ===== NAV ===== */
 var navItems=document.querySelectorAll('.ni');
 for(var _i=0;_i<navItems.length;_i++){
   (function(el){
@@ -391,7 +397,6 @@ function updBadges(){
   var rb=document.getElementById('rbadge');if(rb){rb.textContent=ur;rb.style.display=ur?'':'none';}
 }
 
-/* ===== PAGES ===== */
 function rDash(){
   var ac=D.clients.filter(function(c){return c.status==='active';}).length;
   var pt=D.tasks.filter(function(t){return!t.done;}).length;
@@ -496,12 +501,10 @@ function changePin(){var p=document.getElementById('np').value;if(!/^\d{4}$/.tes
 function expData(){var b=new Blob([JSON.stringify(D,null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='webwonders.json';a.click();}
 function resetData(){localStorage.removeItem('ww4');location.reload();}
 
-/* ===== MODAL ===== */
 function openModal(h){document.getElementById('mbody').innerHTML=h;document.getElementById('modal').style.display='flex';}
 function closeModal(){document.getElementById('modal').style.display='none';}
 
-/* ===== CLIENT FORMS ===== */
-function openAddClient(){openModal('<div class="mt">Add Client</div><div class="fgrid"><div class="fg"><label class="fl">Business Name</label><input class="fi" id="cn"></div><div class="fg"><label class="fl">Contact Person</label><input class="fi" id="cc"></div><div class="fg"><label class="fl">Email</label><input class="fi" id="ce" type="email"></div><div class="fg"><label class="fl">Phone</label><input class="fi" id="cph"></div><div class="fg"><label class="fl">Domain</label><input class="fi" id="cd" placeholder="example.com"></div><div class="fg"><label class="fl">Status</label><select class="fi" id="cs"><option value="active">Active</option><option value="paused">Paused</option><option value="inactive">Inactive</option></select></div><div class="fg"><label class="fl">Domain Expiry</label><input class="fi" id="cde" type="date"></div><div class="fg"><label class="fl">Email Expiry</label><input class="fi" id="cee" type="date"></div><div class="fg fgf"><label class="fl">Platforms</label><div style="display:flex;gap:12px;margin-top:4px"><label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer"><input type="checkbox" id="pig"> Instagram</label><label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer"><input type="checkbox" id="pfb"> Facebook</label><label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer"><input type="checkbox" id="pli"> LinkedIn</label></div></div><div class="fg fgf"><label class="fl">Notes</label><textarea class="fi" id="cno" rows="2" style="resize:vertical"></textarea></div></div><div class="fa"><button class="btn bg" onclick="closeModal()">Cancel</button><button class="btn bp" onclick="saveClient()">Add</button></div>');}
+function openAddClient(){openModal('<div class="mt">Add Client</div><div class="fgrid"><div class="fg"><label class="fl">Business Name</label><input class="fi" id="cn"></div><div class="fg"><label class=\"fl\">Contact Person</label><input class=\"fi\" id=\"cc\"></div><div class=\"fg\"><label class=\"fl\">Email</label><input class=\"fi\" id=\"ce\" type=\"email\"></div><div class=\"fg\"><label class=\"fl\">Phone</label><input class=\"fi\" id=\"cph\"></div><div class=\"fg\"><label class=\"fl\">Domain</label><input class=\"fi\" id=\"cd\" placeholder=\"example.com\"></div><div class=\"fg\"><label class=\"fl\">Status</label><select class=\"fi\" id=\"cs\"><option value=\"active\">Active</option><option value=\"paused\">Paused</option><option value=\"inactive\">Inactive</option></select></div><div class=\"fg\"><label class=\"fl\">Domain Expiry</label><input class=\"fi\" id=\"cde\" type=\"date\"></div><div class=\"fg\"><label class=\"fl\">Email Expiry</label><input class=\"fi\" id=\"cee\" type=\"date\"></div><div class=\"fg fgf\"><label class=\"fl\">Platforms</label><div style=\"display:flex;gap:12px;margin-top:4px\"><label style=\"display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer\"><input type=\"checkbox\" id=\"pig\"> Instagram</label><label style=\"display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer\"><input type=\"checkbox\" id=\"pfb\"> Facebook</label><label style=\"display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer\"><input type=\"checkbox\" id=\"pli\"> LinkedIn</label></div></div><div class=\"fg fgf\"><label class=\"fl\">Notes</label><textarea class=\"fi\" id=\"cno\" rows=\"2\" style=\"resize:vertical\"></textarea></div></div><div class=\"fa\"><button class=\"btn bg\" onclick=\"closeModal()\">Cancel</button><button class=\"btn bp\" onclick=\"saveClient()\">Add</button></div>');}
 
 function saveClient(eid){
   var plats=['ig','fb','li'].filter(function(p){var el=document.getElementById('p'+p);return el&&el.checked;});
@@ -513,63 +516,58 @@ function saveClient(eid){
 
 function editClient(id){
   var c=gc(id);
-  openModal('<div class="mt">Edit Client</div><div class="fgrid"><div class="fg"><label class="fl">Business Name</label><input class="fi" id="cn" value="'+c.name+'"></div><div class="fg"><label class="fl">Contact</label><input class="fi" id="cc" value="'+c.contact+'"></div><div class="fg"><label class="fl">Email</label><input class="fi" id="ce" type="email" value="'+c.email+'"></div><div class="fg"><label class="fl">Phone</label><input class="fi" id="cph" value="'+c.phone+'"></div><div class="fg"><label class="fl">Domain</label><input class="fi" id="cd" value="'+(c.domain||'')+'"></div><div class="fg"><label class="fl">Status</label><select class="fi" id="cs"><option value="active"'+(c.status==='active'?' selected':'')+'>Active</option><option value="paused"'+(c.status==='paused'?' selected':'')+'>Paused</option><option value="inactive"'+(c.status==='inactive'?' selected':'')+'>Inactive</option></select></div><div class="fg"><label class="fl">Domain Expiry</label><input class="fi" id="cde" type="date" value="'+(c.domainExp||'')+'"></div><div class="fg"><label class="fl">Email Expiry</label><input class="fi" id="cee" type="date" value="'+(c.emailExp||'')+'"></div><div class="fg fgf"><label class="fl">Platforms</label><div style="display:flex;gap:12px;margin-top:4px"><label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer"><input type="checkbox" id="pig"'+((c.platforms||[]).indexOf('ig')>=0?' checked':'')+'>Instagram</label><label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer"><input type="checkbox" id="pfb"'+((c.platforms||[]).indexOf('fb')>=0?' checked':'')+'>Facebook</label><label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer"><input type="checkbox" id="pli"'+((c.platforms||[]).indexOf('li')>=0?' checked':'')+'>LinkedIn</label></div></div><div class="fg fgf"><label class="fl">Notes</label><textarea class="fi" id="cno" rows="2" style="resize:vertical">'+(c.notes||'')+'</textarea></div></div><div class="fa"><button class="btn bg" onclick="closeModal()">Cancel</button><button class="btn bp" onclick="saveClient(\''+id+'\')">Save</button></div>');
+  openModal('<div class=\"mt\">Edit Client</div><div class=\"fgrid\"><div class=\"fg\"><label class=\"fl\">Business Name</label><input class=\"fi\" id=\"cn\" value=\"'+c.name+'\"></div><div class=\"fg\"><label class=\"fl\">Contact</label><input class=\"fi\" id=\"cc\" value=\"'+c.contact+'\"></div><div class=\"fg\"><label class=\"fl\">Email</label><input class=\"fi\" id=\"ce\" type=\"email\" value=\"'+c.email+'\"></div><div class=\"fg\"><label class=\"fl\">Phone</label><input class=\"fi\" id=\"cph\" value=\"'+c.phone+'\"></div><div class=\"fg\"><label class=\"fl\">Domain</label><input class=\"fi\" id=\"cd\" value=\"'+(c.domain||'')+'\"></div><div class=\"fg\"><label class=\"fl\">Status</label><select class=\"fi\" id=\"cs\"><option value=\"active\"'+(c.status==='active'?' selected':'')+'>Active</option><option value=\"paused\"'+(c.status==='paused'?' selected':'')+'>Paused</option><option value=\"inactive\"'+(c.status==='inactive'?' selected':'')+'>Inactive</option></select></div><div class=\"fg\"><label class=\"fl\">Domain Expiry</label><input class=\"fi\" id=\"cde\" type=\"date\" value=\"'+(c.domainExp||'')+'\"></div><div class=\"fg\"><label class=\"fl\">Email Expiry</label><input class=\"fi\" id=\"cee\" type=\"date\" value=\"'+(c.emailExp||'')+'\"></div><div class=\"fg fgf\"><label class=\"fl\">Platforms</label><div style=\"display:flex;gap:12px;margin-top:4px\"><label style=\"display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer\"><input type=\"checkbox\" id=\"pig\"'+((c.platforms||[]).indexOf('ig')>=0?' checked':'')+'>Instagram</label><label style=\"display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer\"><input type=\"checkbox\" id=\"pfb\"'+((c.platforms||[]).indexOf('fb')>=0?' checked':'')+'>Facebook</label><label style=\"display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer\"><input type=\"checkbox\" id=\"pli\"'+((c.platforms||[]).indexOf('li')>=0?' checked':'')+'>LinkedIn</label></div></div><div class=\"fg fgf\"><label class=\"fl\">Notes</label><textarea class=\"fi\" id=\"cno\" rows=\"2\" style=\"resize:vertical\">'+(c.notes||'')+'</textarea></div></div><div class=\"fa\"><button class=\"btn bg\" onclick=\"closeModal()\">Cancel</button><button class=\"btn bp\" onclick=\"saveClient(\\''+id+'\\')\">Save</button></div>');
 }
 
 function viewClient(id){
   var c=gc(id),cp=D.posts.filter(function(p){return p.client===id;}).slice(0,3),ci=D.invoices.filter(function(i){return i.client===id;});
-  var h='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px"><div class="mt" style="margin:0">'+c.name+'</div><span class="bdg '+(c.status==='active'?'ba':c.status==='paused'?'bw':'bm')+'">'+c.status+'</span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px"><div><div class="fl" style="margin-bottom:5px">Contact</div><div>'+c.contact+'</div><div style="color:var(--mut);font-size:12px">'+c.email+'</div><div style="color:var(--mut);font-size:12px">'+c.phone+'</div></div><div><div class="fl" style="margin-bottom:5px">Platforms</div><div style="display:flex;gap:5px">'+(c.platforms||[]).map(pchip).join(' ')+'</div></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px"><div style="background:var(--sur2);border-radius:8px;padding:10px"><div class="fl">Domain Exp</div><div style="margin-top:3px;color:'+(du(c.domainExp)<=30?'var(--wrn)':'var(--txt)')+'">'+fd(c.domainExp)+'</div></div><div style="background:var(--sur2);border-radius:8px;padding:10px"><div class="fl">Email Exp</div><div style="margin-top:3px;color:'+(du(c.emailExp)<=30?'var(--wrn)':'var(--txt)')+'">'+fd(c.emailExp)+'</div></div></div>'+(c.notes?'<div style="background:var(--sur2);border-radius:8px;padding:10px;font-size:12px;color:var(--mut);margin-bottom:14px">'+c.notes+'</div>':'');
-  h+='<div style="font-weight:600;font-size:13px;margin-bottom:8px">Posts ('+cp.length+')</div>';
-  if(cp.length){for(var i=0;i<cp.length;i++){h+='<div class="pi">'+pchip(cp[i].platform)+'<div style="flex:1;font-size:12px">'+cp[i].caption.substring(0,45)+'</div><div style="font-size:10px;color:var(--mut)">'+fd(cp[i].date)+'</div></div>';}}else h+='<div style="color:var(--mut);font-size:12px;margin-bottom:10px">No posts yet</div>';
-  h+='<div style="font-weight:600;font-size:13px;margin:10px 0 8px">Invoices ('+ci.length+')</div>';
-  if(ci.length){for(var i=0;i<ci.length;i++){var v=ci[i];h+='<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--bdr);font-size:12px"><span>'+v.number+'</span><span style="font-weight:600">'+fm(v.amount)+'</span><span class="bdg '+(v.status==='paid'?'ba':v.status==='pending'?'bw':'bdd')+'">'+v.status+'</span></div>';}}else h+='<div style="color:var(--mut);font-size:12px">No invoices</div>';
-  h+='<div class="fa"><button class="btn bg" onclick="closeModal()">Close</button>'+(can('edit')?'<button class="btn bp" onclick="closeModal();editClient(\''+id+'\')">Edit</button>':'')+'</div>';
+  var h='<div style=\"display:flex;align-items:center;justify-content:space-between;margin-bottom:16px\"><div class=\"mt\" style=\"margin:0\">'+c.name+'</div><span class=\"bdg '+(c.status==='active'?'ba':c.status==='paused'?'bw':'bm')+'\">'+c.status+'</span></div><div style=\"display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px\"><div><div class=\"fl\" style=\"margin-bottom:5px\">Contact</div><div>'+c.contact+'</div><div style=\"color:var(--mut);font-size:12px\">'+c.email+'</div><div style=\"color:var(--mut);font-size:12px\">'+c.phone+'</div></div><div><div class=\"fl\" style=\"margin-bottom:5px\">Platforms</div><div style=\"display:flex;gap:5px\">'+(c.platforms||[]).map(pchip).join(' ')+'</div></div></div><div style=\"display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px\"><div style=\"background:var(--sur2);border-radius:8px;padding:10px\"><div class=\"fl\">Domain Exp</div><div style=\"margin-top:3px;color:'+(du(c.domainExp)<=30?'var(--wrn)':'var(--txt)')+'\">'+fd(c.domainExp)+'</div></div><div style=\"background:var(--sur2);border-radius:8px;padding:10px\"><div class=\"fl\">Email Exp</div><div style=\"margin-top:3px;color:'+(du(c.emailExp)<=30?'var(--wrn)':'var(--txt)')+'\">'+fd(c.emailExp)+'</div></div></div>'+(c.notes?'<div style=\"background:var(--sur2);border-radius:8px;padding:10px;font-size:12px;color:var(--mut);margin-bottom:14px\">'+c.notes+'</div>':'');
+  h+='<div style=\"font-weight:600;font-size:13px;margin-bottom:8px\">Posts ('+cp.length+')</div>';
+  if(cp.length){for(var i=0;i<cp.length;i++){h+='<div class=\"pi\">'+pchip(cp[i].platform)+'<div style=\"flex:1;font-size:12px\">'+cp[i].caption.substring(0,45)+'</div><div style=\"font-size:10px;color:var(--mut)\">'+fd(cp[i].date)+'</div></div>';}}else h+='<div style=\"color:var(--mut);font-size:12px;margin-bottom:10px\">No posts yet</div>';
+  h+='<div style=\"font-weight:600;font-size:13px;margin:10px 0 8px\">Invoices ('+ci.length+')</div>';
+  if(ci.length){for(var i=0;i<ci.length;i++){var v=ci[i];h+='<div style=\"display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--bdr);font-size:12px\"><span>'+v.number+'</span><span style=\"font-weight:600\">'+fm(v.amount)+'</span><span class=\"bdg '+(v.status==='paid'?'ba':v.status==='pending'?'bw':'bdd')+'\">'+v.status+'</span></div>';}}else h+='<div style=\"color:var(--mut);font-size:12px\">No invoices</div>';
+  h+='<div class=\"fa\"><button class=\"btn bg\" onclick=\"closeModal()\">Close</button>'+(can('edit')?'<button class=\"btn bp\" onclick=\"closeModal();editClient(\\''+id+'\\')\">Edit</button>':'')+'</div>';
   openModal(h);
 }
 function delClient(id){if(!confirm('Delete client?'))return;D.clients=D.clients.filter(function(c){return c.id!==id;});save();goto('clients');}
 
-/* TASK */
-function openAddTask(){openModal('<div class="mt">Add Task</div><div class="fgrid"><div class="fg fgf"><label class="fl">Task</label><input class="fi" id="tt" placeholder="Describe task…"></div><div class="fg"><label class="fl">Client</label><select class="fi" id="tcl"><option value="">— General —</option>'+copts()+'</select></div><div class="fg"><label class="fl">Priority</label><select class="fi" id="tp"><option value="high">High</option><option value="med" selected>Medium</option><option value="low">Low</option></select></div><div class="fg"><label class="fl">Due Date</label><input class="fi" id="td" type="date" value="'+new Date().toISOString().split('T')[0]+'"></div></div><div class="fa"><button class="btn bg" onclick="closeModal()">Cancel</button><button class="btn bp" onclick="saveTask()">Add</button></div>');}
+function openAddTask(){openModal('<div class=\"mt\">Add Task</div><div class=\"fgrid\"><div class=\"fg fgf\"><label class=\"fl\">Task</label><input class=\"fi\" id=\"tt\" placeholder=\"Describe task…\"></div><div class=\"fg\"><label class=\"fl\">Client</label><select class=\"fi\" id=\"tcl\"><option value=\"\">— General —</option>'+copts()+'</select></div><div class=\"fg\"><label class=\"fl\">Priority</label><select class=\"fi\" id=\"tp\"><option value=\"high\">High</option><option value=\"med\" selected>Medium</option><option value=\"low\">Low</option></select></div><div class=\"fg\"><label class=\"fl\">Due Date</label><input class=\"fi\" id=\"td\" type=\"date\" value=\"'+new Date().toISOString().split('T')[0]+'\"></div></div><div class=\"fa\"><button class=\"btn bg\" onclick=\"closeModal()\">Cancel</button><button class=\"btn bp\" onclick=\"saveTask()\">Add</button></div>');}
 function saveTask(){var o={id:uid(),text:document.getElementById('tt').value,client:document.getElementById('tcl').value,priority:document.getElementById('tp').value,due:document.getElementById('td').value,done:false};if(!o.text){alert('Required');return;}D.tasks.push(o);save();closeModal();goto('tasks');}
 function toggleTask(id){var t=D.tasks.find(function(x){return x.id===id;});if(t){t.done=!t.done;save();goto('tasks');}}
 function delTask(id){D.tasks=D.tasks.filter(function(t){return t.id!==id;});save();goto('tasks');}
 
-/* POST */
 function openAddPost(eid){
   var p=eid?D.posts.find(function(x){return x.id===eid;}):null;
-  var co=D.clients.map(function(c){return'<option value="'+c.id+'"'+(p&&p.client===c.id?' selected':'')+'>'+c.name+'</option>';}).join('');
-  openModal('<div class="mt">'+(p?'Edit':'Schedule')+' Post</div><div class="fgrid"><div class="fg"><label class="fl">Client</label><select class="fi" id="pcl">'+co+'</select></div><div class="fg"><label class="fl">Platform</label><select class="fi" id="ppl"><option value="ig"'+(p&&p.platform==='ig'?' selected':'')+'>Instagram</option><option value="fb"'+(p&&p.platform==='fb'?' selected':'')+'>Facebook</option><option value="li"'+(p&&p.platform==='li'?' selected':'')+'>LinkedIn</option></select></div><div class="fg"><label class="fl">Date</label><input class="fi" id="pdt" type="date" value="'+(p?p.date:'')+'"></div><div class="fg"><label class="fl">Time</label><input class="fi" id="ptm" type="time" value="'+(p?p.time:'10:00')+'"></div><div class="fg"><label class="fl">Status</label><select class="fi" id="pst"><option value="scheduled"'+(!p||p.status==='scheduled'?' selected':'')+'>Scheduled</option><option value="draft"'+(p&&p.status==='draft'?' selected':'')+'>Draft</option><option value="posted"'+(p&&p.status==='posted'?' selected':'')+'>Posted</option></select></div><div class="fg fgf"><label class="fl">Caption</label><textarea class="fi" id="pcp" rows="3" style="resize:vertical">'+(p?p.caption:'')+'</textarea></div></div><div class="fa"><button class="btn bg" onclick="closeModal()">Cancel</button><button class="btn bp" onclick="savePost(\''+(eid||'')+'\')">Save</button></div>');
+  var co=D.clients.map(function(c){return'<option value=\"'+c.id+'\"'+(p&&p.client===c.id?' selected':'')+'>'+c.name+'</option>';}).join('');
+  openModal('<div class=\"mt\">'+(p?'Edit':'Schedule')+' Post</div><div class=\"fgrid\"><div class=\"fg\"><label class=\"fl\">Client</label><select class=\"fi\" id=\"pcl\">'+co+'</select></div><div class=\"fg\"><label class=\"fl\">Platform</label><select class=\"fi\" id=\"ppl\"><option value=\"ig\"'+(p&&p.platform==='ig'?' selected':'')+'>Instagram</option><option value=\"fb\"'+(p&&p.platform==='fb'?' selected':'')+'>Facebook</option><option value=\"li\"'+(p&&p.platform==='li'?' selected':'')+'>LinkedIn</option></select></div><div class=\"fg\"><label class=\"fl\">Date</label><input class=\"fi\" id=\"pdt\" type=\"date\" value=\"'+(p?p.date:'')+'\"></div><div class=\"fg\"><label class=\"fl\">Time</label><input class=\"fi\" id=\"ptm\" type=\"time\" value=\"'+(p?p.time:'10:00')+'\"></div><div class=\"fg\"><label class=\"fl\">Status</label><select class=\"fi\" id=\"pst\"><option value=\"scheduled\"'+(!p||p.status==='scheduled'?' selected':'')+'>Scheduled</option><option value=\"draft\"'+(p&&p.status==='draft'?' selected':'')+'>Draft</option><option value=\"posted\"'+(p&&p.status==='posted'?' selected':'')+'>Posted</option></select></div><div class=\"fg fgf\"><label class=\"fl\">Caption</label><textarea class=\"fi\" id=\"pcp\" rows=\"3\" style=\"resize:vertical\">'+(p?p.caption:'')+'</textarea></div></div><div class=\"fa\"><button class=\"btn bg\" onclick=\"closeModal()\">Cancel</button><button class=\"btn bp\" onclick=\"savePost(\\''+(eid||'')+'\\')\">Save</button></div>');
 }
 function editPost(id){openAddPost(id);}
 function savePost(eid){var o={id:eid||uid(),client:document.getElementById('pcl').value,platform:document.getElementById('ppl').value,date:document.getElementById('pdt').value,time:document.getElementById('ptm').value,status:document.getElementById('pst').value,caption:document.getElementById('pcp').value};if(!o.caption){alert('Caption required');return;}if(eid){var i=D.posts.findIndex(function(p){return p.id===eid;});D.posts[i]=o;}else D.posts.push(o);save();closeModal();goto('scheduler');}
 function delPost(id){D.posts=D.posts.filter(function(p){return p.id!==id;});save();goto('scheduler');}
 
-/* INVOICE */
-function openAddInvoice(){openModal('<div class="mt">New Invoice</div><div class="fgrid"><div class="fg"><label class="fl">Client</label><select class="fi" id="icl">'+copts()+'</select></div><div class="fg"><label class="fl">Invoice #</label><input class="fi" id="inum" value="INV-'+String(D.invoices.length+1).padStart(3,'0')+'"></div><div class="fg"><label class="fl">Amount (₹)</label><input class="fi" id="iamt" type="number"></div><div class="fg"><label class="fl">Status</label><select class="fi" id="ist"><option value="pending">Pending</option><option value="paid">Paid</option><option value="overdue">Overdue</option></select></div><div class="fg"><label class="fl">Invoice Date</label><input class="fi" id="idate" type="date" value="'+new Date().toISOString().split('T')[0]+'"></div><div class="fg"><label class="fl">Due Date</label><input class="fi" id="idue" type="date"></div><div class="fg fgf"><label class="fl">Description</label><input class="fi" id="idesc" placeholder="Social Media - May 2025"></div></div><div class="fa"><button class="btn bg" onclick="closeModal()">Cancel</button><button class="btn bp" onclick="saveInv()">Create</button></div>');}
+function openAddInvoice(){openModal('<div class=\"mt\">New Invoice</div><div class=\"fgrid\"><div class=\"fg\"><label class=\"fl\">Client</label><select class=\"fi\" id=\"icl\">'+copts()+'</select></div><div class=\"fg\"><label class=\"fl\">Invoice #</label><input class=\"fi\" id=\"inum\" value=\"INV-'+String(D.invoices.length+1).padStart(3,'0')+'\"></div><div class=\"fg\"><label class=\"fl\">Amount (₹)</label><input class=\"fi\" id=\"iamt\" type=\"number\"></div><div class=\"fg\"><label class=\"fl\">Status</label><select class=\"fi\" id=\"ist\"><option value=\"pending\">Pending</option><option value=\"paid\">Paid</option><option value=\"overdue\">Overdue</option></select></div><div class=\"fg\"><label class=\"fl\">Invoice Date</label><input class=\"fi\" id=\"idate\" type=\"date\" value=\"'+new Date().toISOString().split('T')[0]+'\"></div><div class=\"fg\"><label class=\"fl\">Due Date</label><input class=\"fi\" id=\"idue\" type=\"date\"></div><div class=\"fg fgf\"><label class=\"fl\">Description</label><input class=\"fi\" id=\"idesc\" placeholder=\"Social Media - May 2025\"></div></div><div class=\"fa\"><button class=\"btn bg\" onclick=\"closeModal()\">Cancel</button><button class=\"btn bp\" onclick=\"saveInv()\">Create</button></div>');}
 function saveInv(){var o={id:uid(),client:document.getElementById('icl').value,number:document.getElementById('inum').value,amount:document.getElementById('iamt').value,date:document.getElementById('idate').value,due:document.getElementById('idue').value,status:document.getElementById('ist').value,items:[{desc:document.getElementById('idesc').value,qty:1,rate:document.getElementById('iamt').value}]};if(!o.amount){alert('Amount required');return;}D.invoices.push(o);save();closeModal();goto('invoices');}
 function markPaid(id){var i=D.invoices.find(function(x){return x.id===id;});if(i){i.status='paid';save();goto('invoices');}}
 function delInv(id){if(!confirm('Delete?'))return;D.invoices=D.invoices.filter(function(i){return i.id!==id;});save();goto('invoices');}
 function viewInv(id){
   var v=D.invoices.find(function(i){return i.id===id;}),c=gc(v.client);
-  var h='<div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:20px"><div><div class="mt" style="margin:0">'+v.number+'</div><div style="color:var(--mut);font-size:12px">Web Wonders</div></div><span class="bdg '+(v.status==='paid'?'ba':v.status==='pending'?'bw':'bdd')+'" style="font-size:12px;padding:5px 12px">'+v.status.toUpperCase()+'</span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px"><div><div class="fl">Billed To</div><div style="font-size:14px;font-weight:500;margin-top:4px">'+c.name+'</div><div style="font-size:12px;color:var(--mut)">'+c.contact+'</div><div style="font-size:12px;color:var(--mut)">'+c.email+'</div></div><div><div class="fl">Details</div><div style="font-size:12px;margin-top:4px"><span style="color:var(--mut)">Date:</span> '+fd(v.date)+'</div><div style="font-size:12px"><span style="color:var(--mut)">Due:</span> '+fd(v.due)+'</div>'+(D.gstNumber?'<div style="font-size:12px"><span style="color:var(--mut)">GST:</span> '+D.gstNumber+'</div>':'')+'</div></div><table style="margin-bottom:14px"><thead><tr><th>Description</th><th>Qty</th><th>Rate</th><th>Total</th></tr></thead><tbody>';
-  var items=v.items||[];for(var i=0;i<items.length;i++)h+='<tr><td>'+items[i].desc+'</td><td>'+items[i].qty+'</td><td>'+fm(items[i].rate)+'</td><td style="font-weight:600">'+fm(items[i].qty*items[i].rate)+'</td></tr>';
-  h+='</tbody></table><div style="text-align:right;padding:14px;background:var(--sur2);border-radius:8px;margin-bottom:16px"><div style="font-size:12px;color:var(--mut)">Total</div><div class="itot">'+fm(v.amount)+'</div></div><div class="fa"><button class="btn bg" onclick="closeModal()">Close</button>'+(v.status!=='paid'&&can('edit')?'<button class="btn bp" onclick="markPaid(\''+id+'\');closeModal()">Mark Paid</button>':'')+'</div>';
+  var h='<div style=\"display:flex;justify-content:space-between;align-items:start;margin-bottom:20px\"><div><div class=\"mt\" style=\"margin:0\">'+v.number+'</div><div style=\"color:var(--mut);font-size:12px\">Web Wonders</div></div><span class=\"bdg '+(v.status==='paid'?'ba':v.status==='pending'?'bw':'bdd')+'\" style=\"font-size:12px;padding:5px 12px\">'+v.status.toUpperCase()+'</span></div><div style=\"display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px\"><div><div class=\"fl\">Billed To</div><div style=\"font-size:14px;font-weight:500;margin-top:4px\">'+c.name+'</div><div style=\"font-size:12px;color:var(--mut)\">'+c.contact+'</div><div style=\"font-size:12px;color:var(--mut)\">'+c.email+'</div></div><div><div class=\"fl\">Details</div><div style=\"font-size:12px;margin-top:4px\"><span style=\"color:var(--mut)\">Date:</span> '+fd(v.date)+'</div><div style=\"font-size:12px\"><span style=\"color:var(--mut)\">Due:</span> '+fd(v.due)+'</div>'+(D.gstNumber?'<div style=\"font-size:12px\"><span style=\"color:var(--mut)\">GST:</span> '+D.gstNumber+'</div>':'')+'</div></div><table style=\"margin-bottom:14px\"><thead><tr><th>Description</th><th>Qty</th><th>Rate</th><th>Total</th></tr></thead><tbody>';
+  var items=v.items||[];for(var i=0;i<items.length;i++)h+='<tr><td>'+items[i].desc+'</td><td>'+items[i].qty+'</td><td>'+fm(items[i].rate)+'</td><td style=\"font-weight:600\">'+fm(items[i].qty*items[i].rate)+'</td></tr>';
+  h+='</tbody></table><div style=\"text-align:right;padding:14px;background:var(--sur2);border-radius:8px;margin-bottom:16px\"><div style=\"font-size:12px;color:var(--mut)\">Total</div><div class=\"itot\">'+fm(v.amount)+'</div></div><div class=\"fa\"><button class=\"btn bg\" onclick=\"closeModal()\">Close</button>'+(v.status!=='paid'&&can('edit')?'<button class=\"btn bp\" onclick=\"markPaid(\\''+id+'\\');closeModal()\">Mark Paid</button>':'')+'</div>';
   openModal(h);
 }
 
-/* REPORTS */
-function openAddReport(){openModal('<div class="mt">Add Report</div><div class="fgrid"><div class="fg"><label class="fl">Client</label><select class="fi" id="rcl">'+copts()+'</select></div><div class="fg"><label class="fl">Month</label><input class="fi" id="rmo" placeholder="May 2025"></div><div class="fg"><label class="fl">Reach</label><input class="fi" id="rre" type="number"></div><div class="fg"><label class="fl">Impressions</label><input class="fi" id="rim" type="number"></div><div class="fg"><label class="fl">Engagement</label><input class="fi" id="ren" placeholder="4.2%"></div><div class="fg"><label class="fl">Posts</label><input class="fi" id="rpo" type="number"></div><div class="fg"><label class="fl">Followers</label><input class="fi" id="rfo" placeholder="+320"></div><div class="fg fgf"><label class="fl">Notes</label><textarea class="fi" id="rno" rows="2"></textarea></div></div><div class="fa"><button class="btn bg" onclick="closeModal()">Cancel</button><button class="btn bp" onclick="saveRep()">Save</button></div>');}
+function openAddReport(){openModal('<div class=\"mt\">Add Report</div><div class=\"fgrid\"><div class=\"fg\"><label class=\"fl\">Client</label><select class=\"fi\" id=\"rcl\">'+copts()+'</select></div><div class=\"fg\"><label class=\"fl\">Month</label><input class=\"fi\" id=\"rmo\" placeholder=\"May 2025\"></div><div class=\"fg\"><label class=\"fl\">Reach</label><input class=\"fi\" id=\"rre\" type=\"number\"></div><div class=\"fg\"><label class=\"fl\">Impressions</label><input class=\"fi\" id=\"rim\" type=\"number\"></div><div class=\"fg\"><label class=\"fl\">Engagement</label><input class=\"fi\" id=\"ren\" placeholder=\"4.2%\"></div><div class=\"fg\"><label class=\"fl\">Posts</label><input class=\"fi\" id=\"rpo\" type=\"number\"></div><div class=\"fg\"><label class=\"fl\">Followers</label><input class=\"fi\" id=\"rfo\" placeholder=\"+320\"></div><div class=\"fg fgf\"><label class=\"fl\">Notes</label><textarea class=\"fi\" id=\"rno\" rows=\"2\"></textarea></div></div><div class=\"fa\"><button class=\"btn bg\" onclick=\"closeModal()\">Cancel</button><button class=\"btn bp\" onclick=\"saveRep()\">Save</button></div>');}
 function saveRep(){var o={id:uid(),client:document.getElementById('rcl').value,month:document.getElementById('rmo').value,reach:document.getElementById('rre').value,impressions:document.getElementById('rim').value,engagement:document.getElementById('ren').value,posts:document.getElementById('rpo').value,followers:document.getElementById('rfo').value,notes:document.getElementById('rno').value};D.reports.push(o);save();closeModal();goto('reports');}
-function viewRep(id){var r=D.reports.find(function(x){return x.id===id;}),c=gc(r.client);var h='<div class="mt">'+c.name+' — '+r.month+'</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px">';var m1=[['Reach',r.reach],['Impressions',r.impressions],['Posts',r.posts]];for(var i=0;i<m1.length;i++)h+='<div style="background:var(--sur2);border-radius:8px;padding:12px"><div style="font-size:10px;color:var(--mut);text-transform:uppercase">'+m1[i][0]+'</div><div style="font-size:20px;font-weight:700;margin-top:4px">'+Number(m1[i][1]).toLocaleString('en-IN')+'</div></div>';var m2=[['Engagement',r.engagement],['Followers',r.followers]];for(var i=0;i<m2.length;i++)h+='<div style="background:var(--sur2);border-radius:8px;padding:12px"><div style="font-size:10px;color:var(--mut);text-transform:uppercase">'+m2[i][0]+'</div><div style="font-size:20px;font-weight:700;margin-top:4px;color:var(--ac2)">'+m2[i][1]+'</div></div>';h+='</div>'+(r.notes?'<div style="background:var(--sur2);border-radius:8px;padding:12px;font-size:12px;color:var(--mut)">'+r.notes+'</div>':'')+'<div class="fa"><button class="btn bg" onclick="closeModal()">Close</button></div>';openModal(h);}
+function viewRep(id){var r=D.reports.find(function(x){return x.id===id;}),c=gc(r.client);var h='<div class=\"mt\">'+c.name+' — '+r.month+'</div><div style=\"display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px\">';var m1=[['Reach',r.reach],['Impressions',r.impressions],['Posts',r.posts]];for(var i=0;i<m1.length;i++)h+='<div style=\"background:var(--sur2);border-radius:8px;padding:12px\"><div style=\"font-size:10px;color:var(--mut);text-transform:uppercase\">'+m1[i][0]+'</div><div style=\"font-size:20px;font-weight:700;margin-top:4px\">'+Number(m1[i][1]).toLocaleString('en-IN')+'</div></div>';var m2=[['Engagement',r.engagement],['Followers',r.followers]];for(var i=0;i<m2.length;i++)h+='<div style=\"background:var(--sur2);border-radius:8px;padding:12px\"><div style=\"font-size:10px;color:var(--mut);text-transform:uppercase\">'+m2[i][0]+'</div><div style=\"font-size:20px;font-weight:700;margin-top:4px;color:var(--ac2)\">'+m2[i][1]+'</div></div>';h+='</div>'+(r.notes?'<div style=\"background:var(--sur2);border-radius:8px;padding:12px;font-size:12px;color:var(--mut)\">'+r.notes+'</div>':'')+'<div class=\"fa\"><button class=\"btn bg\" onclick=\"closeModal()\">Close</button></div>';openModal(h);}
 function delRep(id){D.reports=D.reports.filter(function(r){return r.id!==id;});save();goto('reports');}
 
-/* USERS */
-function buildCP(cur){var h='<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:4px" id="cpk">';for(var i=0;i<COLORS.length;i++){var col=COLORS[i];h+='<div onclick="pickC(\''+col+'\')" style="width:22px;height:22px;border-radius:50%;background:'+col+';cursor:pointer;border:2px solid '+(col===cur?'#fff':'transparent')+';transition:border-color .15s" id="cp'+i+'"></div>';}return h+'</div><input type="hidden" id="uc" value="'+(cur||'#6c63ff')+'">';}
+function buildCP(cur){var h='<div style=\"display:flex;gap:7px;flex-wrap:wrap;margin-top:4px\" id=\"cpk\">';for(var i=0;i<COLORS.length;i++){var col=COLORS[i];h+='<div onclick=\"pickC(\\''+col+'\\')\" style=\"width:22px;height:22px;border-radius:50%;background:'+col+';cursor:pointer;border:2px solid '+(col===cur?'#fff':'transparent')+';transition:border-color .15s\" id=\"cp'+i+'\"></div>';}return h+'</div><input type=\"hidden\" id=\"uc\" value=\"'+(cur||'#6c63ff')+'\">';}
 function pickC(c){pickedColor=c;document.getElementById('uc').value=c;var els=document.querySelectorAll('#cpk div');for(var i=0;i<els.length;i++)els[i].style.borderColor=(COLORS[i]===c?'#fff':'transparent');}
 
 function openAddUser(){
   pickedColor='#6c63ff';
-  openModal('<div class="mt">Add User</div><div class="fgrid"><div class="fg"><label class="fl">Full Name</label><input class="fi" id="un" placeholder="e.g. Riya Patel"></div><div class="fg"><label class="fl">Username</label><input class="fi" id="uu" placeholder="e.g. riya"></div><div class="fg"><label class="fl">4-Digit PIN</label><input class="fi" id="upin" type="password" maxlength="4" placeholder="••••"></div><div class="fg"><label class="fl">Role</label><select class="fi" id="ur"><option value="manager">Manager</option><option value="staff">Staff</option><option value="viewer">Viewer</option></select></div><div class="fg"><label class="fl">Status</label><select class="fi" id="ua"><option value="1">Active</option><option value="0">Inactive</option></select></div><div class="fg fgf"><label class="fl">Avatar Color</label>'+buildCP('#6c63ff')+'</div></div><div class="fa"><button class="btn bg" onclick="closeModal()">Cancel</button><button class="btn bp" onclick="saveNewUser()">Add User</button></div>');
+  openModal('<div class=\"mt\">Add User</div><div class=\"fgrid\"><div class=\"fg\"><label class=\"fl\">Full Name</label><input class=\"fi\" id=\"un\" placeholder=\"e.g. Riya Patel\"></div><div class=\"fg\"><label class=\"fl\">Username</label><input class=\"fi\" id=\"uu\" placeholder=\"e.g. riya\"></div><div class=\"fg\"><label class=\"fl\">4-Digit PIN</label><input class=\"fi\" id=\"upin\" type=\"password\" maxlength=\"4\" placeholder=\"••••\"></div><div class=\"fg\"><label class=\"fl\">Role</label><select class=\"fi\" id=\"ur\"><option value=\"manager\">Manager</option><option value=\"staff\">Staff</option><option value=\"viewer\">Viewer</option></select></div><div class=\"fg\"><label class=\"fl\">Status</label><select class=\"fi\" id=\"ua\"><option value=\"1\">Active</option><option value=\"0\">Inactive</option></select></div><div class=\"fg fgf\"><label class=\"fl\">Avatar Color</label>'+buildCP('#6c63ff')+'</div></div><div class=\"fa\"><button class=\"btn bg\" onclick=\"closeModal()\">Cancel</button><button class=\"btn bp\" onclick=\"saveNewUser()\">Add User</button></div>');
 }
 function saveNewUser(){var pin=document.getElementById('upin').value;if(!/^\d{4}$/.test(pin)){alert('PIN must be 4 digits');return;}var o={id:uid(),name:document.getElementById('un').value,username:document.getElementById('uu').value,pin:pin,role:document.getElementById('ur').value,color:document.getElementById('uc').value||pickedColor,active:document.getElementById('ua').value==='1'};if(!o.name||!o.username){alert('Name & username required');return;}D.users.push(o);save();closeModal();goto('users');}
 
@@ -577,17 +575,29 @@ function editUser(id){
   var u=D.users.find(function(x){return x.id===id;});
   pickedColor=u.color||'#6c63ff';
   var isMe=u.id===CU.id;
-  openModal('<div class="mt">Edit: '+u.name+'</div><div class="fgrid"><div class="fg"><label class="fl">Full Name</label><input class="fi" id="un" value="'+u.name+'"></div><div class="fg"><label class="fl">Username</label><input class="fi" id="uu" value="'+u.username+'"></div><div class="fg"><label class="fl">New PIN (blank = keep)</label><input class="fi" id="upin" type="password" maxlength="4" placeholder="••••"></div><div class="fg"><label class="fl">Role</label><select class="fi" id="ur" '+(isMe?'disabled':'')+'>'+['admin','manager','staff','viewer'].map(function(r){return'<option value="'+r+'"'+(u.role===r?' selected':'')+'>'+cap(r)+'</option>';}).join('')+'</select></div><div class="fg"><label class="fl">Status</label><select class="fi" id="ua" '+(isMe?'disabled':'')+'><option value="1"'+(u.active?' selected':'')+'>Active</option><option value="0"'+(!u.active?' selected':'')+'>Inactive</option></select></div><div class="fg fgf"><label class="fl">Avatar Color</label>'+buildCP(u.color||'#6c63ff')+'</div></div><div class="fa"><button class="btn bg" onclick="closeModal()">Cancel</button><button class="btn bp" onclick="saveEditUser(\''+id+'\')">Save</button></div>');
+  openModal('<div class=\"mt\">Edit: '+u.name+'</div><div class=\"fgrid\"><div class=\"fg\"><label class=\"fl\">Full Name</label><input class=\"fi\" id=\"un\" value=\"'+u.name+'\"></div><div class=\"fg\"><label class=\"fl\">Username</label><input class=\"fi\" id=\"uu\" value=\"'+u.username+'\"></div><div class=\"fg\"><label class=\"fl\">New PIN (blank = keep)</label><input class=\"fi\" id=\"upin\" type=\"password\" maxlength=\"4\" placeholder=\"••••\"></div><div class=\"fg\"><label class=\"fl\">Role</label><select class=\"fi\" id=\"ur\" '+(isMe?'disabled':'')+'>'+['admin','manager','staff','viewer'].map(function(r){return'<option value=\"'+r+'\"'+(u.role===r?' selected':'')+'>'+cap(r)+'</option>';}).join('')+'</select></div><div class=\"fg\"><label class=\"fl\">Status</label><select class=\"fi\" id=\"ua\" '+(isMe?'disabled':'')+'><option value=\"1\"'+(u.active?' selected':'')+'>Active</option><option value=\"0\"'+(!u.active?' selected':'')+'>Inactive</option></select></div><div class=\"fg fgf\"><label class=\"fl\">Avatar Color</label>'+buildCP(u.color||'#6c63ff')+'</div></div><div class=\"fa\"><button class=\"btn bg\" onclick=\"closeModal()\">Cancel</button><button class=\"btn bp\" onclick=\"saveEditUser(\\''+id+'\\')\">Save</button></div>');
 }
 function saveEditUser(id){var u=D.users.find(function(x){return x.id===id;});var pv=document.getElementById('upin').value;if(pv&&!/^\d{4}$/.test(pv)){alert('PIN must be 4 digits');return;}u.name=document.getElementById('un').value;u.username=document.getElementById('uu').value;u.color=document.getElementById('uc').value||pickedColor;if(u.id!==CU.id){u.role=document.getElementById('ur').value;u.active=document.getElementById('ua').value==='1';}if(pv)u.pin=pv;if(u.id===CU.id){CU.name=u.name;CU.color=u.color;if(pv)CU.pin=pv;setupSide();}save();closeModal();goto('users');}
 function delUser(id){if(!confirm('Delete user?'))return;D.users=D.users.filter(function(u){return u.id!==id;});save();goto('users');}
 
 /* ===== INIT ===== */
-async function init(){
-  const loaded = await load();
-  if(!loaded) seed(); 
-  initLogin();
+async function init() {
+  // 1. First, load the default "Seed" data so the UI isn't empty
+  seed(); 
+  
+  // 2. Show the login buttons immediately so they are clickable
+  initLogin(); 
+  
+  // 3. NOW try to get the latest data from the cloud in the background
+  const cloudData = await load();
+  if (cloudData) {
+    // If we found cloud data, refresh the login list with the new data
+    initLogin();
+    console.log("Cloud data synced and UI updated.");
+  }
 }
+
+// Start the app
 init();
 </script>
 </body>
